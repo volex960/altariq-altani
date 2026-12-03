@@ -90,11 +90,13 @@
   @keyframes blip{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-3px);opacity:1}}
 
   /* ---------- choices ---------- */
-  #choices{display:flex;flex-direction:column;gap:9px}
+  #choices{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;padding-bottom:2px}
+  #ui.choosing #panel{min-height:0;padding:10px 14px 12px}
+  #ui.choosing #line{font-size:14.5px;line-height:1.7;min-height:0}
   #choices.hidden{display:none}
-  .choice{position:relative;width:100%;text-align:right;font-family:inherit;font-size:15px;font-weight:700;
+  .choice{position:relative;width:100%;text-align:right;font-family:inherit;font-size:14.5px;font-weight:700;
     color:#fdf7ec;background:linear-gradient(180deg,rgba(26,21,14,.94),rgba(14,12,10,.94));
-    border:1px solid rgba(233,185,110,.4);border-radius:14px;padding:13px 44px 13px 14px;cursor:pointer;
+    border:1px solid rgba(233,185,110,.4);border-radius:14px;padding:11px 42px 11px 12px;cursor:pointer;
     box-shadow:0 10px 26px rgba(0,0,0,.5);transition:transform .14s ease,border-color .2s,background .2s;
     animation:choiceIn .45s both}
   .choice:hover{border-color:var(--gold);background:linear-gradient(180deg,rgba(44,33,18,.96),rgba(22,18,12,.96))}
@@ -1207,12 +1209,13 @@ function applyBeat(b){
 function showChoices(node){
   choicesEl.innerHTML = '';
   choicesEl.classList.remove('hidden');
+  $('#ui').classList.add('choosing');
   node.choices.forEach((c,i)=>{
     const b = document.createElement('button');
     b.className='choice';
     b.style.animationDelay = (i*70)+'ms';
     b.innerHTML = `<span class="num">${i+1}</span>${c.t}`;
-    b.onclick = (e)=>{ e.stopPropagation(); Snd.sfx('click'); choicesEl.classList.add('hidden'); go(c.to); };
+    b.onclick = (e)=>{ e.stopPropagation(); Snd.sfx('click'); choicesEl.classList.add('hidden'); $('#ui').classList.remove('choosing'); go(c.to); };
     choicesEl.appendChild(b);
   });
   tapdot.classList.remove('on');
@@ -1242,6 +1245,7 @@ function go(id, reset){
   if(reset){ document.querySelectorAll('.card.fadein').forEach(c=>c.remove()); }
   cur.node = node; cur.beat = -1;
   choicesEl.classList.add('hidden'); choicesEl.innerHTML='';
+  $('#ui').classList.remove('choosing');
   clearActs();
   setScene(node.scene);
   setCam(node.cam || {f:[180,320], s:1});
